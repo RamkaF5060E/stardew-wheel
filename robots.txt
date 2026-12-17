@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ramkaf5060e.github.io/stardew-wheel/sitemap.xml
