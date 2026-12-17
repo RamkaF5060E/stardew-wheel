@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Колесо фортуны — Stardew Valley</title>
+  <meta name="description" content="Колесо фортуны для Stardew Valley: случайный выбор кандидата на брак из ванили и модов (SVE, Ridgeside Village, East Scarp) с любимыми подарками." />
+  <meta name="theme-color" content="#3b2a1a" />
+  <meta property="og:title" content="Колесо фортуны — Stardew Valley" />
+  <meta property="og:description" content="Случайный выбор кандидата на брак и его любимые подарки." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="img/heart.png" />
+  <style>
+    /* Local uploaded fonts */
+    @font-face {
+      font-family: "SVPixel";
+      src: url("./SpriteFont1_Web_Pixel.woff2") format("woff2");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "SVBold";
+      src: url("./svbold.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    body {
+      font-family: "SVPixel", sans-serif;
+      font-size: 24px;
+      color: #311304;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #3b2a1a;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.18)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 48px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 48px);
+      background-attachment: fixed;
+    }
+    * { box-sizing: border-box; }
+    h1, h2, h3 {
+      font-family: "SVBold", sans-serif;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .brand {
+      text-align: center;
+    }
+    .brand h1 {
+      font-family: "SVBold", sans-serif;
+      font-size: 56px;
+      line-height: 1.1;
+      color: #fff1d0;
+      text-shadow: -0.05em 0.05em rgba(0,0,0,0.35);
+      margin: 0 0 6px;
+    }
+    .brand p {
+      margin: 0;
+      color: #f3e2b8;
+      font-size: 30px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* === Панель в стиле Stardew Valley === */
+    .study-frame {
+      position: relative;
+      padding: 21px;
+    }
+    .study-frame::before {
+      content: "";
+      position: absolute;
+      inset: 21px;
+      z-index: -1;
+      background: rgb(84, 39, 16);
+    }
+    .study-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      border: 30px solid transparent;
+      border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAAtCAYAAAAKlvO7AAAAAXNSR0IArs4c6QAAB8JJREFUaIHdmk2IZFcVx3/n3PteVU93TZtMOhkyY0xMbAkG0VWiCMGPiLowCBowIAaSjQuJRHGjGxEhiISMguIiYCAJqIug+EUwymwiIfgBSRjSk6QZMjNM0p2ZnvR0d1W9d89xcV9VdU13TyYqM13+V7feR9X533POPV8lt9z3ADi88MhDzHdKZwcEdZC8tgTuCTTio8uXBEGdZDv/4sJqX2659wEQiMmNI488zHyn9MOHPrrtC28unmW/vkS369Qp0S4ckYChtGYiQYwQBFHBTXFAFBDHLO+GJ2uuCyoBQ/CgiAZcBHdHAEVIyTEzcEdVEQERwc2p13qcsvez74bZbWW9/f5n/IVHHpKb7/1G3vT5Tum/vrPmVBW2PPxy7wCHnj7Jr+4u2egZIUCQrOA6wZXvirTUEYQqOVWCMkKIUNdKN4EI4PkdVSVEJQYwF7p9Aw1ocFSgCEpd1XQrcHOK4KgKuGAGvW7NXU/0uf+T13JT68QWefcXiS/9JrKw2pc43yn90Xtu5LXFl3hmoWL/PmWJAoCPXWfDl/70fA9c0IaYAq1SUIzKwJodrxvTUQfzbEJ7SmFPdHAByWSDQtU3alMI+bqro5XTM8EBB4qoqArWaH69n9jsCIf/OS7zrfsSj95zI1/9xSset1PtHFWzGmmyMCOoIwru2USunY6YQF2DuxOisHjacAx3aEW4ajaAO1YbgmQtiqBRKQsl4khQqmTEoHiq2OgpvZ4hUalwOqXQKUFwXnndxuTaKvMIW8g98XLegbtvGn/46hnJOyaOSaAMwnplWMraTQnqDeeKQjGDooSpUvCqzhtgDgbgJC15Y7mmM+W0W0ohFRqUqkrUScAhFgoClSkbFUwFRcUaOS5O5m01tx2+/6yed8Ub89ju5JId1gOk897VCzxfn/f5fDl2xhZyP/9i9qnXXsufDz19koXV/qU87S8Kh54+6T/5XF6fL/MAQ3LPrVzN3HXwl6Ojmz87fHpXEqOJZ1//Q+lfu3X/mMwrXfhMs5YLBe7dSmwzLiR/BHjwjilWVjZYPO3cen3k4P42dz2+dkmF/G/wwG1t9sbEK2/0EeBbX3Y++D3N3lnvyH0yoHgOU02Wgw2uk2OoiuPuHLjy8gr6H8E9J0CSg7+lfDmTA1BBg6BTU3i/e3mFfYcwAImYO25O1R1lURiJOjXpvcPsVdOXWdx3BhHl1JkeLooh1E1oVIC5mTZ1LQTJzAdZx6TAAFEluSOSc1AG5Kq6j3k+9Y+fmiyTzGhyVmC6JePkcKE2QxqFmU/W8enDGkIoo6BNXp01Z2Cm9JsKd8K4IUAQIZlz7I0abbSoAKvdRDJjppUp22S5HOYyrOZD1PF03CXQLpRCMyvXXZ91jcGFrC3VJmZn+bPPCYDTFNnDmxMD92ErQ7Tp3wzIiWVndM+aG7QSJgUjH/NMSLP8EaBfJarKwDPl9bXJIxdC7qwFHNlslu5CEeXSNiD/h3Bz3AZmOarUc26pToxQTVoMaOBuCIa40FZHwqbcUvFcFUxYCBhgUBEI1mQq2QQjwEZlOIJedLtol0EEMx8sh6mYAhycm6bTDkNHnDSIQow61JjbJrNEjKgGDtX5nbQJwKjZ62zWzzBxVoFkTreePMdzyfKLyCigD4tVM2oXkudBxaRV4m45Mxn0TsZKHnNY7+UJzbABMUGwhqAJ9Jp2PIPT0t1xE4In5q8t2Lv3Mkv7TuFQ185a5ax0DTxXNzlDMUNEiCqcOA1lcfH9+N0AMyfGHA42pyH/1x1nme+U/oWbsx22W5EPXzcFwLd/m6eWu5ngfKf0x++bH7t2ZnmD3x9d4Y8vro7mQe1W5NM3zzI3XTI3XfLDzx8YfsGlF/vtMd8p/cefPcCbJ9Z49dgqrx5bpV2MP7Ml4XrqyNnh+vAPPsTt3/kX853S67Wtk8vLhThd8NhX3gvA6eUef108N7x3xfSI0hZy/zgxevDZZ5eGBJ9/sA3N3NtTHu7jIA7umo9id1bO1uydVs6ccSoXsNyTqU1IzcD/+oMg5D8PaFAcx0RQVVQdp3nPHcwQvMkdlXPrxh0/dV48do4PvGeGbz51cijvx2+YGd+Et9ulx36Xfe9HTyriecCf3AgSUM1tNW36Fv0+BG1RuZFcKRRmmz5ir3ZaUdgTjSOvF9R1Iqhwtut0+4aIYp5yLT1oe6iQy08npZwRr29UwzB9dm2UK373E9dw/ExvZ80trfW59yNzAJxc6nN0qT+856kChMqM/Z2ClBKqQlBoF7m11q0HPURh0BpVS5g77SKHmqjG62cSZlkbQZy5vZFeXefiy7PAg9JFFZrxOBqg387fu7JecZA2D9/5bgCWV7Osv3xuiePLOcOKC6t9efLIW37bwRaLy2t86n15zDPTjqx1RzsTJVfqB2Zj/iOM5haaaB72mzhF0NwiHfZk8u4rQtnUjOZw1UzAPH8WHPHEVBRqF8xzfWaWZxepMc+UnH49av4ALCxtjFnZ0rk+x5e7LPbyKR8ZHPfH8dsOtvjz0dPbmue+PeAI3W6Nq9LrJ+qUBXEEEWGjn9hTZgHNM5F2zBm7uDNVCCqChkzKyH5rDjXGm29VSMj+O9B81fg15LKmMgcCfz+xxjWz5ZiMf1tYZdlkGL7GYtiFjv3ddlruhM1x+d+ros88HqhYIAAAAABJRU5ErkJggg==") 10 / 30px repeat;
+      image-rendering: pixelated;
+    }
+    .parchment-pane {
+      position: relative;
+      background: linear-gradient(110deg, #ffe3af, #fcdda6);
+      color: #311304;
+      margin: 0 0 6px -3px;
+    }
+    .parchment-pane::before {
+      content: "";
+      position: absolute;
+      inset: -6px -6px -6px -3px;
+      z-index: 3;
+      pointer-events: none;
+      border: 30px solid transparent;
+      border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAnCAYAAACMo1E1AAACDklEQVR42u2Y0WraUBjHf2ccGJaGUHGyXmggQq0oCIN27LJQ+gCFwWB9gF3scfYIu9goe4K9wXolONoJDRiRgg7bEDEMAmcXLtmJEdaxqIXlf+PxIyS/8z9fIP9PvDksq44z4aHp9ZGFeFGSKvqzLnX7Pi3LSNV0k9p2ERktABp7uxQKj+MLguAHQKKWhZ61ST1DV8eZ0HEmyLZdjHdRqZbX4tyWsc3MnyZql70bWpZBt+/TtotzuMixetMG4NtXJ+XUst39m0apysnx3M6GO+L8cw9gDleplpn5UwbuiEq1jH18urb+C7xbvnz6GDuqg0v9wnrTxtw/+F0QElQ4/81SKgQlQCgK5g71po3rDCkt9PcjvQ/M/QMK5k7yJquSULEBT5+fUHpiplpILr7SyyTtVyJLrtD5oBKb104m4dzb8+v4wQnXAFk7E7J2JjJ3TYX3ahfJBrS44cjJLWMbxl665x6icrgcLofL4XK4HC6Hy+FyuBzu/4ST717WlB5w9ZATXr9Xy775M0lfeuz8tV4cUWzGuXvm4c0eq5CpeJgI1X8VglcJ+SfnvKsLAu927QYGd2O+a3k1huv2fQbuiJk/xXWGaUAhV9dzKiS4G8dTpoE74rJ3kzxWveA6Q6oA+rQpY3lXF/Faf0N1DiA5E14cu65ueJhWBNbt+wC0LAOhT9Oj2fCm1bIMGnu7/ATvncsvFiH2TwAAAABJRU5ErkJggg==") 10 10 9 9 / 30px 30px 27px 27px repeat;
+      image-rendering: pixelated;
+    }
+    .content {
+      position: relative;
+      padding: 27px 8px 16px 24px;
+      margin-right: 24px;
+    }
+
+    .pane-title {
+      font-family: "SVBold", sans-serif;
+      font-size: 36px;
+      line-height: 1.15;
+      color: #311304;
+      margin-bottom: 12px;
+    }
+    .divider {
+      border: 0;
+      border-top: 2px solid #be8d4d;
+      margin: 0 0 16px;
+    }
+
+    /* --- Wheel --- */
+    .wheel-wrap {
+      position: relative;
+      width: min(520px, 100%);
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+    }
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 3px 0 rgba(49, 19, 4, 0.25));
+    }
+    .pointer {
+      position: absolute;
+      top: 50%;
+      right: -24px;
+      left: auto;
+      transform: translateY(-50%) rotate(90deg);
+      width: 44px;
+      height: 48px;
+      z-index: 5;
+      filter: drop-shadow(0 2px 0 rgba(49,19,4,0.45));
+      pointer-events: none;
+    }
+    .pointer img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      background: #f9bb65;
+      border: 3px solid #6f3b31;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #b86a36, inset 0 2px 0 #ffd89a, inset 0 -3px 0 #d88a3a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      user-select: none;
+    }
+    .hub img {
+      width: 44px;
+      height: 44px;
+      display: block;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .study-button {
+      font-family: "SVPixel", sans-serif;
+      font-size: 32px;
+      min-height: 56px;
+      min-width: 240px;
+      color: #3f2117;
+      background: #f9bb65;
+      border: 3px solid #9c613b;
+      border-radius: 2px;
+      padding: 6px 24px;
+      cursor: pointer;
+      box-shadow: inset 0 3px #ffd89a, inset 0 -3px #de9a3c, 0 3px 0 #6f3b31;
+    }
+    .study-button:hover:not(:disabled) { background: #ffc978; }
+    .study-button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 3px #ffd89a, inset 0 -3px #de9a3c, 0 1px 0 #6f3b31; }
+    .study-button:focus-visible { outline: 3px solid #176fb4; outline-offset: 3px; }
+    .study-button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .choice-btn:disabled { cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { .study-button:active:not(:disabled) { transform: none; } }
+    .hint {
+      margin-top: 12px;
+      font-size: 26px;
+      color: #694621;
+      min-height: 34px;
+      text-align: center;
+    }
+
+    /* --- Result --- */
+    .result-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 420px;
+    }
+    .empty-state {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 10px;
+      min-height: 340px;
+    }
+    .empty-box {
+      background: #f3cf96;
+      border: 2px solid #b98b52;
+      padding: 24px 22px;
+      color: #694621;
+      font-size: 30px;
+      line-height: 1.3;
+      max-width: 400px;
+    }
+    .empty-box p { margin: 0; }
+    .empty-box .icon {
+      width: 76px;
+      height: 76px;
+      display: block;
+      margin: 0 auto 10px;
+      image-rendering: pixelated;
+    }
+
+    .winner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f9bb65;
+      color: #3f2117;
+      border: 2px solid #9c613b;
+      border-radius: 2px;
+      padding: 4px 16px 4px 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      box-shadow: inset 0 2px #ffd89a, inset 0 -2px #de9a3c;
+    }
+    .winner-badge .badge-icon {
+      width: 34px;
+      height: 34px;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .portrait-frame {
+      width: 192px;
+      height: 192px;
+      background: linear-gradient(180deg, #8fc8f0 0%, #6aaee0 42%, #78b858 43%, #5e9a42 100%);
+      border: 3px solid #6f3b31;
+      border-radius: 2px;
+      box-shadow: 0 0 0 2px #b98b52, inset 0 0 0 2px #f3d090;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .portrait-frame img {
+      width: 152px;
+      height: 152px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      filter: drop-shadow(2px 3px 1px rgba(0,0,0,0.3));
+      transform: translateY(8px);
+    }
+    .portrait-placeholder {
+      align-self: center;
+      padding: 16px;
+      text-align: center;
+      color: #4a3a20;
+      font-size: 26px;
+    }
+    .npc-name {
+      font-family: "SVBold", sans-serif;
+      font-size: 46px;
+      line-height: 1.1;
+      color: #311304;
+      text-align: center;
+      margin-top: 4px;
+    }
+    .npc-name-en {
+      font-size: 28px;
+      color: #694621;
+      margin-top: -2px;
+    }
+    .gifts-box {
+      width: 100%;
+      background: #fff2d3;
+      border: 2px solid #b98b52;
+      padding: 14px 14px 12px;
+      margin-top: 6px;
+      box-shadow: inset 0 2px #fff8e8;
+    }
+    .gifts-box h3 {
+      font-family: "SVBold", sans-serif;
+      font-size: 30px;
+      color: #311304;
+      margin: 0 0 10px;
+      padding: 0;
+      border: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .heart-icon {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: inline-block;
+      image-rendering: pixelated;
+    }
+    .gift-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gift-list li {
+      background: #f9e4b2;
+      border: 1px solid #caa06a;
+      border-radius: 2px;
+      padding: 5px 12px;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #311304;
+      box-shadow: inset 0 1px #fff6da;
+    }
+
+    /* --- Wheel settings --- */
+    .settings-frame { margin-top: 24px; }
+    .setting-group { margin-bottom: 16px; }
+    .setting-label {
+      font-family: "SVBold", sans-serif;
+      font-size: 26px;
+      line-height: 1.2;
+      color: #311304;
+      margin-bottom: 10px;
+    }
+    .setting-label .setting-hint {
+      font-family: "SVPixel", sans-serif;
+      font-size: 22px;
+      color: #694621;
+    }
+    .choice-row, .exclude-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .exclude-list { display: block; }
+    .exclude-group { margin-bottom: 12px; }
+    .exclude-group:last-child { margin-bottom: 0; }
+    .exclude-group-title {
+      font-family: "SVBold", sans-serif;
+      font-size: 24px;
+      line-height: 1.2;
+      color: #694621;
+      margin: 0 0 6px;
+    }
+    .exclude-empty {
+      font-family: "SVPixel", sans-serif;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #694621;
+    }
+    .choice-btn {
+      font-family: "SVPixel", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #311304;
+      background: #fdedd7;
+      border: 2px solid #987746;
+      border-radius: 2px;
+      padding: 6px 16px;
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: inset 0 2px #fff8e8, inset 0 -2px #ddbd8b;
+    }
+    .choice-btn:hover:not(.is-excluded):not(.is-active):not([aria-pressed="true"]) { background: #fff6df; }
+    .choice-btn:focus-visible { outline: 3px solid #176fb4; outline-offset: 2px; }
+    .choice-btn.is-active,
+    .toggle-btn[aria-pressed="true"] {
+      background: #f9bb65;
+      border-color: #9c613b;
+      color: #3f2117;
+      box-shadow: inset 0 2px #ffd89a, inset 0 -2px #de9a3c;
+    }
+    .exclude-chip {
+      font-size: 24px;
+      padding: 4px 12px;
+      min-height: 40px;
+    }
+    .exclude-chip.is-excluded {
+      background: #e6cba0;
+      border-color: #b08a62;
+      border-style: dashed;
+      color: #8a6a4a;
+      text-decoration: line-through;
+      box-shadow: inset 0 2px #f5e4c8;
+    }
+    .exclude-chip.is-excluded:hover { background: #f0d8b0; }
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toggle-btn .toggle-box {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      display: inline-block;
+      background: #fff6df;
+      border: 2px solid #7a4a28;
+      border-radius: 2px;
+      box-shadow: inset 0 1px rgba(0,0,0,0.15);
+    }
+    .toggle-btn[aria-pressed="true"] .toggle-box {
+      background: #6f3b31;
+      box-shadow: inset 0 0 0 3px #f9bb65;
+    }
+    .pool-info {
+      margin-top: 14px;
+      font-family: "SVPixel", sans-serif;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #694621;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 22px;
+      color: #f0deb8;
+      text-shadow: -1px 1px 0 rgba(0,0,0,0.35);
+    }
+    .footer a { color: #ffe8a8; }
+
+    /* ===== Адаптивный интерфейс ===== */
+    html { scroll-behavior: smooth; }
+    html.lock, html.lock body { overflow: hidden; }
+    * { -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    .page { padding-bottom: 110px; }
+    .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pool-chip { font-size: 22px; color: #694621; background: #f3cf96; border: 2px solid #b98b52; padding: 2px 10px; }
+    .wheel-wrap { cursor: pointer; }
+    .wheel-wrap.is-spinning { cursor: progress; }
+    .wheel-wrap.is-spinning .hub img { animation: beat .45s ease-in-out infinite alternate; }
+    @keyframes beat { to { transform: scale(1.25); } }
+    .hint { transition: opacity .2s; }
+    .choice-btn, .study-button, .fab, .icon-btn, .tab, .switch-row { transition: background-color .15s, transform .12s, box-shadow .15s, opacity .2s, color .15s; }
+    .choice-btn:active:not(:disabled) { transform: translateY(1px); }
+    .result-card.pop > * { animation: riseIn .45s cubic-bezier(.22,1,.36,1) both; }
+    .result-card.pop > *:nth-child(2) { animation-delay: .06s; }
+    .result-card.pop > *:nth-child(3) { animation-delay: .1s; }
+    .result-card.pop > *:nth-child(4) { animation-delay: .14s; }
+    .result-card.pop > *:nth-child(5) { animation-delay: .18s; }
+    .result-card.pop .portrait-frame img { animation: pop .5s .1s cubic-bezier(.34,1.56,.64,1) both; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { transform: translateY(8px) scale(.6); opacity: 0; } to { transform: translateY(8px) scale(1); opacity: 1; } }
+    .again-btn { font-size: 26px; min-height: 48px; min-width: 0; margin-top: 8px; }
+
+    .fab { position: fixed; z-index: 30; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 10px;
+      font-family: "SVPixel", sans-serif; font-size: 26px; color: #3f2117; background: #f9bb65; border: 3px solid #6f3b31; padding: 8px 16px; min-height: 52px; cursor: pointer;
+      box-shadow: inset 0 3px #ffd89a, inset 0 -3px #de9a3c, 0 4px 0 #6f3b31, 0 8px 20px rgba(0,0,0,.4); }
+    .fab:hover:not(:disabled) { background: #ffc978; transform: translateY(-2px); }
+    .fab:disabled { opacity: .5; cursor: not-allowed; }
+    .fab-count { background: #6f3b31; color: #ffe8a8; min-width: 30px; text-align: center; padding: 0 6px; font-size: 22px; }
+    body:has(.drawer.is-open) .fab { opacity: 0; pointer-events: none; transform: translateY(20px); }
+
+    .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(20,10,4,.6); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .scrim.is-open { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(480px, 94vw); display: flex; flex-direction: column;
+      background: linear-gradient(110deg, #ffe3af, #fcdda6); color: #311304; border-left: 4px solid #6f3b31; box-shadow: inset 3px 0 0 #b98b52, -10px 0 40px rgba(0,0,0,.5);
+      transform: translateX(105%); visibility: hidden; transition: transform .4s cubic-bezier(.22,1,.36,1), visibility 0s linear .4s; }
+    .drawer.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+    .drawer-top { flex: none; touch-action: none; }
+    .grab { display: none; width: 56px; height: 6px; background: #b98b52; margin: 10px auto 0; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px 20px; }
+    .drawer-head h2 { font-size: 32px; }
+    .icon-btn { width: 48px; height: 48px; font-size: 26px; color: #311304; background: #fdedd7; border: 2px solid #987746; cursor: pointer; box-shadow: inset 0 2px #fff8e8, inset 0 -2px #ddbd8b; }
+    .icon-btn:hover { background: #fff6df; }
+    .tabs { position: relative; display: flex; border-bottom: 2px solid #be8d4d; margin: 0 12px; }
+    .tab { flex: 1; font-family: "SVPixel", sans-serif; font-size: 24px; color: #694621; background: none; border: 0; padding: 12px 4px; min-height: 48px; cursor: pointer; }
+    .tab.active { color: #311304; }
+    .tab:hover { background: rgba(255,255,255,.35); }
+    .tab:focus-visible, .icon-btn:focus-visible, .fab:focus-visible, .switch-row:focus-visible { outline: 3px solid #176fb4; outline-offset: -3px; }
+    .tab-indicator { position: absolute; left: 0; bottom: -2px; height: 5px; width: 0; background: #9c613b; transition: transform .35s cubic-bezier(.22,1,.36,1), width .35s cubic-bezier(.22,1,.36,1); }
+    .drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; -webkit-overflow-scrolling: touch; }
+    .tab-panel[hidden] { display: none; }
+    .tab-panel.active { animation: panelIn .3s cubic-bezier(.22,1,.36,1); }
+    @keyframes panelIn { from { opacity: 0; transform: translateX(var(--dx, 24px)); } to { opacity: 1; transform: none; } }
+    .gap-top { margin-top: 18px; }
+    .drawer-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 20px; background: #f3d9a8; border-top: 2px solid #be8d4d; }
+    .drawer-foot .pool-info { margin: 0; text-align: left; font-size: 20px; }
+    .done-btn { min-width: 130px; font-size: 26px; min-height: 48px; }
+
+    .acc-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: "SVBold", sans-serif; font-size: 24px; color: #311304;
+      background: #f3cf96; border: 2px solid #b98b52; padding: 8px 12px; min-height: 48px; cursor: pointer; }
+    .acc-head:hover { background: #f8d9a6; }
+    .acc-title { flex: 1; }
+    .acc-count { font-family: "SVPixel", sans-serif; font-size: 22px; color: #694621; }
+    .chev { width: 12px; height: 12px; border-right: 4px solid #6f3b31; border-bottom: 4px solid #6f3b31; transform: rotate(45deg) translate(-3px,-3px); transition: transform .3s; }
+    .acc.open > .acc-head .chev { transform: rotate(-135deg) translate(-3px,-3px); }
+    .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.22,1,.36,1); }
+    .acc.open > .acc-body { grid-template-rows: 1fr; }
+    .acc-inner { overflow: hidden; min-height: 0; }
+    .acc-body .exclude-chips, .history-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 4px; }
+    .exclude-group { margin-bottom: 10px; }
+    .exclude-group[hidden] { display: none; }
+    .history { margin-top: 14px; width: 100%; }
+    .hist-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; padding: 4px 12px 4px 6px; }
+    .hist-chip img { width: 28px; height: 28px; image-rendering: pixelated; background: #8fc8f0; }
+    .exclude-chip { min-height: 44px; }
+
+    .switch-row { display: flex; gap: 16px; align-items: flex-start; width: 100%; text-align: left; font-family: "SVPixel", sans-serif; font-size: 24px; color: #311304; background: #fff2d3; border: 2px solid #b98b52; padding: 14px; cursor: pointer; }
+    .switch-row small { display: block; font-size: 20px; color: #694621; margin-top: 6px; line-height: 1.25; }
+    .switch-row b { font-family: "SVBold", sans-serif; font-weight: normal; font-size: 26px; }
+    .switch { flex: none; width: 56px; height: 30px; background: #c9ad80; border: 3px solid #7a4a28; position: relative; margin-top: 2px; transition: background-color .25s; }
+    .switch i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff6df; border: 2px solid #7a4a28; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+    .switch-row[aria-pressed="true"] .switch { background: #6aa84f; }
+    .switch-row[aria-pressed="true"] .switch i { transform: translateX(26px); }
+
+    @media (max-width: 900px) { .page { margin-top: 16px; } .brand h1 { font-size: 44px; } }
+    @media (max-width: 700px) {
+      .drawer { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(88dvh, 720px); border-left: 0; border-top: 4px solid #6f3b31;
+        box-shadow: inset 0 3px 0 #b98b52, 0 -10px 40px rgba(0,0,0,.5); transform: translateY(105%); }
+      .grab { display: block; }
+      .drawer-head { padding-top: 6px; }
+      .drawer.dragging { transition: none; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 20px; }
+      .page { padding: 0 8px 110px; gap: 16px; }
+      .brand h1 { font-size: 36px; } .brand p { font-size: 22px; }
+      .study-frame { padding: 14px; }
+      .study-frame::before { inset: 14px; }
+      .study-frame::after { border-width: 20px; border-image-width: 20px; }
+      .parchment-pane::before { border-width: 20px; border-image-width: 20px 20px 18px 18px; }
+      .content { padding: 18px 4px 12px 14px; margin-right: 16px; }
+      .pane-title { font-size: 28px; }
+      .pointer { right: -16px; width: 34px; height: 38px; }
+      .hub { width: 56px; height: 56px; } .hub img { width: 34px; height: 34px; }
+      .study-button { font-size: 28px; min-width: 0; width: 100%; max-width: 340px; }
+      .controls { padding: 0 4px; }
+      .hint { font-size: 22px; }
+      .npc-name { font-size: 36px; } .npc-name-en { font-size: 22px; }
+      .gift-list li { font-size: 22px; } .gifts-box h3 { font-size: 26px; }
+      .empty-box { font-size: 24px; } .winner-badge { font-size: 24px; }
+      .tab { font-size: 20px; }
+      .fab span:nth-child(2) { display: none; } .fab { padding: 8px 14px; }
+      .done-btn { width: auto; min-width: 110px; }
+      .footer { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <noscript><p style="color:#fff1d0;text-align:center;padding:24px">Для работы колеса нужен включённый JavaScript.</p></noscript>
+  <div class="page">
+    <header class="brand">
+      <h1>Stardew Valley</h1>
+      <p>Колесо фортуны — кандидаты на брак</p>
+    </header>
+
+    <div class="layout">
+      <div>
+        <div class="study-frame" id="wheelCard">
+          <div class="parchment-pane">
+            <div class="content">
+              <div class="title-row"><h2 class="pane-title">Кого выбрать?</h2><span class="pool-chip" id="poolChip"></span></div>
+              <hr class="divider">
+              <div class="wheel-wrap">
+                <div class="pointer" aria-hidden="true">
+                  <img src="img/arrow.png" alt="" width="40" height="44" />
+                </div>
+                <canvas id="wheel" width="900" height="900" aria-label="Колесо фортуны с кандидатами" role="img"></canvas>
+                <div class="hub" aria-hidden="true">
+                  <img src="img/heart.png" alt="" width="48" height="48" />
+                </div>
+              </div>
+              <div class="controls">
+                <button id="spinBtn" class="study-button" type="button">Крутить колесо</button>
+              </div>
+              <div class="hint" id="hint">Нажми кнопку — колесо выберет случайного кандидата.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="study-frame" id="resultSection">
+          <div class="parchment-pane">
+            <div class="content">
+              <h2 class="pane-title">Результат</h2>
+              <hr class="divider">
+              <div id="result" class="result-card">
+                <div class="empty-state">
+                  <div class="empty-box">
+                    <img class="icon" src="img/bouquet.png" alt="" width="48" height="48" />
+                    <p>Здесь появится кандидат, и любимые подарки.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      Портреты: <a href="https://stardewvalleywiki.com" target="_blank" rel="noopener">Stardew Valley Wiki</a> ·
+      <a href="https://stardewvalleyexpanded.wiki.gg" target="_blank" rel="noopener">SVE Wiki</a> ·
+      <a href="https://ridgesidevillage.wiki.gg" target="_blank" rel="noopener">Ridgeside Village Wiki</a> ·
+      <a href="https://eastscarp.wiki.gg" target="_blank" rel="noopener">East Scarp Wiki</a> · Stardew Valley © ConcernedApe. Моды — права принадлежат их авторам. Неофициальный фан-проект.
+    </footer>
+  </div>
+
+  <button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="drawer">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><rect x="2" y="4" width="18" height="3"/><rect x="2" y="10" width="18" height="3"/><rect x="2" y="16" width="18" height="3"/><rect x="12" y="2" width="4" height="7" stroke="#6f3b31" stroke-width="1"/><rect x="5" y="8" width="4" height="7" stroke="#6f3b31" stroke-width="1"/><rect x="14" y="14" width="4" height="7" stroke="#6f3b31" stroke-width="1"/></svg>
+    <span>Настройки</span><span class="fab-count" id="fabCount"></span>
+  </button>
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+    <div class="drawer-top" id="drawerTop">
+      <span class="grab" aria-hidden="true"></span>
+      <div class="drawer-head"><h2 id="drawerTitle">Настройки колеса</h2><button class="icon-btn" id="closeDrawer" type="button" aria-label="Закрыть">✕</button></div>
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="filters" type="button">Фильтры</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="exclude" type="button" tabindex="-1">Исключения</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="mode" type="button" tabindex="-1">Режим</button>
+        <span class="tab-indicator" id="tabIndicator"></span>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <section class="tab-panel active" data-panel="filters" role="tabpanel">
+        <div class="setting-label">Наборы кандидатов <span class="setting-hint">— можно несколько</span></div>
+        <div class="choice-row" id="sourceChoice" role="group" aria-label="Наборы кандидатов">
+          <button class="choice-btn is-active" type="button" data-source="vanilla" aria-pressed="true">Ваниль</button>
+          <button class="choice-btn is-active" type="button" data-source="sve" aria-pressed="true">Stardew Valley Expanded</button>
+          <button class="choice-btn is-active" type="button" data-source="rsv" aria-pressed="true">Ridgeside Village</button>
+          <button class="choice-btn is-active" type="button" data-source="es" aria-pressed="true">East Scarp</button>
+        </div>
+        <div class="setting-label gap-top">Кого показывать</div>
+        <div class="choice-row" id="genderChoice" role="group" aria-label="Пол кандидатов">
+          <button class="choice-btn is-active" type="button" data-gender="all" aria-pressed="true">Все</button>
+          <button class="choice-btn" type="button" data-gender="f" aria-pressed="false">Девушки</button>
+          <button class="choice-btn" type="button" data-gender="m" aria-pressed="false">Парни</button>
+        </div>
+      </section>
+      <section class="tab-panel" data-panel="exclude" role="tabpanel" hidden>
+        <div class="setting-label">Убрать с колеса <span class="setting-hint">— нажми, чтобы убрать или вернуть</span></div>
+        <div class="exclude-empty" id="excludeEmpty" hidden>Выберите хотя бы один набор во вкладке «Фильтры».</div>
+        <div class="exclude-list" id="excludeList"></div>
+        <button class="choice-btn gap-top" id="restoreAll" type="button">Вернуть всех</button>
+      </section>
+      <section class="tab-panel" data-panel="mode" role="tabpanel" hidden>
+        <button class="switch-row" id="noRepeatBtn" type="button" aria-pressed="false">
+          <span class="switch"><i></i></span>
+          <span><b>Не повторять выпавших</b><small>Выпавший кандидат уходит в «Исключения» — его можно вернуть вручную. Когда выпадут все, круг начнётся заново.</small></span>
+        </button>
+        <button class="choice-btn reset-btn gap-top" id="resetSettings" type="button">Сбросить все настройки</button>
+      </section>
+    </div>
+    <div class="drawer-foot">
+      <span class="pool-info" id="poolInfo"></span>
+      <button class="study-button done-btn" id="doneBtn" type="button">Готово</button>
+    </div>
+  </aside>
+
+  <script>
+    const portrait = (name) => `img/vanilla/${name}.png`;
+    const moddedPortrait = (name) => `img/mods/${name}.png`;
+    const candidates = [
+      // --- Ваниль (12) ---
+      { name: "Абигейл",   en: "Abigail",   gender: "f", mod: "vanilla", img: portrait("Abigail"),   loves: ["Аметист", "Тыква", "Шоколадный торт", "Пряный угорь", "Банановый пудинг", "Рыбный суп"] },
+      { name: "Алекс",     en: "Alex",      gender: "m", mod: "vanilla", img: portrait("Alex"),      loves: ["Полный завтрак", "Лососёвый ужин"] },
+      { name: "Эллиот",    en: "Elliott",   gender: "m", mod: "vanilla", img: portrait("Elliott"),   loves: ["Крабовые котлетки", "Утиное перо", "Омар", "Гранат", "Суп том-кха", "Чернила кальмара"] },
+      { name: "Эмили",     en: "Emily",     gender: "f", mod: "vanilla", img: portrait("Emily"),     loves: ["Аметист", "Аквамарин", "Ткань", "Изумруд", "Рубин", "Шерсть", "Бургер выживальщика"] },
+      { name: "Хэйли",     en: "Haley",     gender: "f", mod: "vanilla", img: portrait("Haley"),     loves: ["Кокос", "Фруктовый салат", "Розовый торт", "Подсолнух"] },
+      { name: "Харви",     en: "Harvey",    gender: "m", mod: "vanilla", img: portrait("Harvey"),    loves: ["Кофе", "Соленья", "Супер-блюдо", "Трюфельное масло", "Вино"] },
+      { name: "Лея",       en: "Leah",      gender: "f", mod: "vanilla", img: portrait("Leah"),      loves: ["Козий сыр", "Маковый маффин", "Салат", "Стир-фрай", "Трюфель", "Овощное ассорти", "Вино"] },
+      { name: "Мару",      en: "Maru",      gender: "f", mod: "vanilla", img: portrait("Maru"),      loves: ["Аккумулятор", "Цветная капуста", "Алмаз", "Золотой слиток", "Клубничный пирог", "Перечные бомбочки"] },
+      { name: "Пенни",     en: "Penny",     gender: "f", mod: "vanilla", img: portrait("Penny"),     loves: ["Алмаз", "Изумруд", "Дыня", "Мак", "Маковый маффин", "Красное блюдо", "Песковник"] },
+      { name: "Сэм",       en: "Sam",       gender: "m", mod: "vanilla", img: portrait("Sam"),       loves: ["Кактусовый плод", "Кленовый пончик", "Пицца", "Тигровый глаз"] },
+      { name: "Себастиан", en: "Sebastian", gender: "m", mod: "vanilla", img: portrait("Sebastian"), loves: ["Ледяная слеза", "Обсидиан", "Тыквенный суп", "Сашими", "Яйцо пустоты"] },
+      { name: "Шейн",      en: "Shane",     gender: "m", mod: "vanilla", img: portrait("Shane"),     loves: ["Пиво", "Острый перец", "Перечные бомбочки", "Пицца"] },
+
+      // --- Stardew Valley Expanded (7) ---
+      { name: "Клэр",     en: "Claire",   gender: "f", mod: "sve", img: moddedPortrait("Claire"),   loves: ["Абрикос", "Глазированная масляная рыба", "Зелёный чай", "Ягодный пирог", "Подсолнух"] },
+      { name: "Ланс",     en: "Lance",    gender: "m", mod: "sve", img: moddedPortrait("Lance"),    loves: ["Гриб-монстр", "Креп с ананасовым заварным кремом", "Тропическое карри"] },
+      { name: "Магнус",   en: "Magnus",   gender: "m", mod: "sve", img: moddedPortrait("Magnus"),   loves: ["Восторг пустоты", "Суши из лосося пустоты", "Солнечная эссенция", "Эссенция пустоты"] },
+      { name: "Оливия",   en: "Olivia",   gender: "f", mod: "sve", img: moddedPortrait("Olivia"),   loves: ["Вино", "Вино «Голубая луна»", "Шоколадный торт", "Золотарник"] },
+      { name: "Скарлетт", en: "Scarlett", gender: "f", mod: "sve", img: moddedPortrait("Scarlett"), loves: ["Апельсиновая курица по-грамплтонски", "Большое козье молоко", "Запечённая ягодная овсянка"] },
+      { name: "София",    en: "Sophia",   gender: "f", mod: "sve", img: moddedPortrait("Sophia"),   loves: ["Сказочная роза", "Апельсиновая курица по-грамплтонски", "Щенорыба"] },
+      { name: "Виктор",   en: "Victor",   gender: "m", mod: "sve", img: moddedPortrait("Victor"),   loves: ["Аккумулятор", "Утиное перо", "Спагетти", "Вино «Голубая луна»"] },
+
+      // --- Ridgeside Village (22) ---
+      { name: "Иан",    en: "Ian",      gender: "m", mod: "rsv", img: moddedPortrait("Ian"),      loves: ["Мороженое", "Рыбное тако", "Баклажан", "Клубника", "Осенняя безмятежность"] },
+      { name: "Джерик", en: "Jeric",    gender: "m", mod: "rsv", img: moddedPortrait("Jeric"),    loves: ["Гранат", "Спагетти", "Утиное перо", "Голубой джаз", "Пир зимней ночи"] },
+      { name: "Джун",   en: "June",     gender: "m", mod: "rsv", img: moddedPortrait("June"),     loves: ["Пряный угорь", "Тройной эспрессо", "Кофейное зерно", "Яблоко", "Костяная флейта", "Сок из диких яблок"] },
+      { name: "Кеннет", en: "Kenneth",  gender: "m", mod: "rsv", img: moddedPortrait("Kenneth"),  loves: ["Пицца", "Клубника", "Очищенный кварц", "Сланец", "Летнее горное благословение"] },
+      { name: "Филип",  en: "Philip",   gender: "m", mod: "rsv", img: moddedPortrait("Philip"),   loves: ["Суп из форели", "Земляной кристалл", "Редька", "Тюльпан", "Весенний прайм-тайм"] },
+      { name: "Шон",    en: "Sean",     gender: "m", mod: "rsv", img: moddedPortrait("Sean"),     loves: ["Стручковая фасоль", "Праздничный лёд", "Горная жирянка", "Снежный колокольчик", "Весенний прайм-тайм"] },
+      { name: "Широ",   en: "Shiro",    gender: "m", mod: "rsv", img: moddedPortrait("Shiro"),    loves: ["Кристальный плод", "Бургер выживальщика", "Фруктовый салат", "Красный гриб", "Пир зимней ночи"] },
+      { name: "Алисса", en: "Alissa",   gender: "f", mod: "rsv", img: moddedPortrait("Alissa"),   loves: ["Блины", "Тыква", "Изумруд", "Клементин с Горного хребта", "Весенний прайм-тайм"] },
+      { name: "Блэр",   en: "Blair",    gender: "f", mod: "rsv", img: moddedPortrait("Blair"),    loves: ["Карп", "Жареная горная зелень", "Медовуха", "Вишнёвый плуот", "Мягкий сырный сэндвич", "Пир зимней ночи"] },
+      { name: "Корин",  en: "Corine",   gender: "f", mod: "rsv", img: moddedPortrait("Corine"),   loves: ["Тюльпан", "Сашими", "Салат", "Мёд", "Осенняя безмятежность"] },
+      { name: "Флор",   en: "Flor",     gender: "f", mod: "rsv", img: moddedPortrait("Flor"),     loves: ["Тройной эспрессо", "Рубин", "Мороженое", "Осенняя ягода", "Летнее горное благословение"] },
+      { name: "Киарра", en: "Kiarra",   gender: "f", mod: "rsv", img: moddedPortrait("Kiarra"),   loves: ["Спагетти", "Супер-блюдо", "Кофейный пирог «Джампи»", "Пустынный танжело", "Летнее горное благословение"] },
+      { name: "Мэдди",  en: "Maddie",   gender: "f", mod: "rsv", img: moddedPortrait("Maddie"),   loves: ["Салат", "Ежевичный коблер", "Коралл", "Окаменелость наутилуса", "Осенняя безмятежность"] },
+      { name: "Изабель", en: "Ysabelle", gender: "f", mod: "rsv", img: moddedPortrait("Ysabelle"), loves: ["Алмаз", "Ролл маки", "Звёздный плод", "Персик", "Весенний прайм-тайм"] },
+      { name: "Антон",  en: "Anton",    gender: "m", mod: "rsv", img: moddedPortrait("Anton"),    loves: ["Медовуха", "Спагетти", "Коктейль из креветок", "Вино", "Азорский цветок хребта", "Весенний прайм-тайм"] },
+      { name: "Брайл",  en: "Bryle",    gender: "m", mod: "rsv", img: moddedPortrait("Bryle"),    loves: ["Спагетти", "Утиное перо", "Сказочный камень", "Бургер выживальщика"] },
+      { name: "Дайя",   en: "Daia",     gender: "f", mod: "rsv", img: moddedPortrait("Daia"),     loves: ["Горный туманный цветок", "Салат", "Рубин", "Абрикосовый сок", "Лайм «Тлеющая кровь»"] },
+      { name: "Фей",    en: "Faye",     gender: "f", mod: "rsv", img: moddedPortrait("Faye"),     loves: ["Лесной аманкай", "Клементин с Горного хребта", "Вишнёво-ягодный шейк", "Сладкий клюквенный чизкейк", "Летнее горное благословение"] },
+      { name: "Айрин",  en: "Irene",    gender: "f", mod: "rsv", img: moddedPortrait("Irene"),    loves: ["Дикое яблоко с хребта", "Горный плумкот", "Горная йошта", "Клубничный пирог", "Мягкий сырный сэндвич", "Пир зимней ночи"] },
+      { name: "Джио",   en: "Jio",      gender: "m", mod: "rsv", img: moddedPortrait("Jio"),      loves: ["Лавовая лилия", "Лакомство кеди", "Эльфийский гребень", "Пышный яблочный крамбл", "Клементин с Горного хребта", "Клементиновый пирог", "Клементиновый сок"] },
+      { name: "Пола",   en: "Paula",    gender: "f", mod: "rsv", img: moddedPortrait("Paula"),    loves: ["Пустынный танжело", "Рулет с руколой", "Шейкетини с Горного хребта", "Хрустящий бейгл", "Азорский цветок хребта", "Осенняя безмятежность"] },
+      { name: "Зейн",   en: "Zayne",    gender: "m", mod: "rsv", img: moddedPortrait("Zayne"),    loves: ["Аметист", "Яйцо динозавра", "Розовый торт", "Пустынный танжело", "Осенняя безмятежность", "Меренга с имбирём и рангпуром"] },
+
+      // --- East Scarp (14) ---
+      { name: "Эйдин",    en: "Aideen",   gender: "f", mod: "es", img: moddedPortrait("Aideen"),   loves: ["Цветок райской птицы", "Голубой джаз", "Эльфийское украшение", "Декоративный веер"] },
+      { name: "Дейл",     en: "Dale",     gender: "m", mod: "es", img: moddedPortrait("Dale"),     loves: ["Зелёный чай", "Имбирный чай", "Чай из морозной ягоды", "Мятный чай", "Козий сыр"] },
+      { name: "Джейд",    en: "Jade",     gender: "f", mod: "es", img: moddedPortrait("Jade"),     loves: ["Нефрит", "Эльфийское украшение", "Сказочная роза", "Сказочный камень"] },
+      { name: "Джаспер",  en: "Jasper",   gender: "m", mod: "es", img: moddedPortrait("Jasper"),   loves: ["Алмаз", "Редкий диск", "Яшма"] },
+      { name: "Джульет",  en: "Juliet",   gender: "f", mod: "es", img: moddedPortrait("Juliet"),   loves: ["Мак", "Красный гриб", "Маковый маффин", "Кленовый пончик"] },
+      { name: "Катарина", en: "Kataryna", gender: "f", mod: "es", img: moddedPortrait("Kataryna"), loves: ["Лососёвый ужин"] },
+      { name: "Тристан",  en: "Tristan",  gender: "m", mod: "es", img: moddedPortrait("Tristan"),  loves: ["Запечённая рыба", "Сыр", "Камбала", "Козий сыр", "Омар", "Шерсть"] },
+      { name: "Гуннар",   en: "Gunnar",   gender: "m", mod: "es", img: moddedPortrait("Gunnar"),   loves: ["Древний меч", "Приманка", "Приманка для испытаний", "Роскошная приманка", "Дворфийский шлем", "Волшебная приманка", "Дикая приманка"] },
+      { name: "Сиг",      en: "Sig",      gender: "m", mod: "es", img: moddedPortrait("Sig"),      loves: ["Аккумулятор", "Пиво", "Кола «Джоджа»", "Персик"] },
+      { name: "Терен",    en: "Teren",    gender: "m", mod: "es", img: moddedPortrait("Teren"),    loves: ["Шоколадный торт", "Печенье", "Мороженое", "Блины", "Мак"] },
+      { name: "Сен",      en: "Sen",      gender: "m", mod: "es", img: moddedPortrait("Sen"),      loves: ["Крокус", "Стейк из жука", "Ткань", "Алмаз", "Золотая маска"] },
+      { name: "Циррус",   en: "Cirrus",   gender: "f", mod: "es", img: moddedPortrait("Cirrus"),   loves: ["Хрустящий окунь", "Рыбное тако", "Зелёный чай", "Пицца"] },
+      { name: "Гектор",   en: "Hector",   gender: "nb", mod: "es", img: moddedPortrait("Hector"),  loves: ["Папоротник-орляк", "Амарант", "Ризотто с папоротником"] },
+      { name: "Матео",    en: "Mateo",    gender: "nb", mod: "es", img: moddedPortrait("Mateo"),   loves: ["Радужная ракушка", "Тыква", "Мёд", "Сказочная роза", "Кленовый пончик", "Крабовые котлетки"] }
+    ];
+
+    const MOD_GROUPS = [
+      { id: 'vanilla', label: 'Ваниль (Stardew Valley)', short: 'Ваниль' },
+      { id: 'sve',     label: 'Stardew Valley Expanded', short: 'Stardew Valley Expanded' },
+      { id: 'rsv',     label: 'Ridgeside Village',       short: 'Ridgeside Village' },
+      { id: 'es',      label: 'East Scarp',              short: 'East Scarp' }
+    ];
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const resultEl = document.getElementById('result');
+    const hintEl = document.getElementById('hint');
+    const sourceChoiceEl = document.getElementById('sourceChoice');
+    const excludeEmptyEl = document.getElementById('excludeEmpty');
+    const genderChoiceEl = document.getElementById('genderChoice');
+    const excludeListEl = document.getElementById('excludeList');
+    const noRepeatBtn = document.getElementById('noRepeatBtn');
+    const resetBtn = document.getElementById('resetSettings');
+    const poolInfoEl = document.getElementById('poolInfo');
+    const poolChip = document.getElementById('poolChip');
+    const fab = document.getElementById('fab');
+    const fabCount = document.getElementById('fabCount');
+    const wheelWrap = document.querySelector('.wheel-wrap');
+    const wheelCard = document.getElementById('wheelCard');
+    const resultSection = document.getElementById('resultSection');
+
+    const size = 900; // logical coordinate system, independent of the canvas pixel size
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 20;
+    let pxScale = 1;
+
+    const sliceColors = [
+      '#f2d08a', '#e6a86a', '#bfd89a', '#9fc8e4',
+      '#e8b8c0', '#dcc08a', '#a8d4a8', '#d0b0cc',
+      '#c8d880', '#e8c090', '#a4bce0', '#d8a898'
+    ];
+
+    const STORAGE_KEY = 'sv-wheel-settings-v1';
+    const MOD_IDS = MOD_GROUPS.map(m => m.id);
+    const settings = { sources: new Set(MOD_IDS), gender: 'all', excluded: new Set(), noRepeat: false };
+    const shown = new Set(); // candidates already rolled in the current "no repeat" cycle
+    let pool = [];            // candidates currently drawn on the wheel
+    let currentRotation = 0;
+    let spinning = false;
+    const IDLE_HINT = 'Нажми кнопку — колесо выберет случайного кандидата.';
+    const EMPTY_HINT = 'Нет доступных кандидатов — ослабьте фильтры или сбросьте настройки.';
+
+    // Match the canvas backing store to its real on-screen pixel size (incl. HiDPI),
+    // so the wheel and its labels are rasterized 1:1 and stay crisp.
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const cssSize = Math.max(1, rect.width || 520);
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const target = Math.max(1, Math.round(cssSize * dpr));
+      if (canvas.width !== target || canvas.height !== target) {
+        canvas.width = target;
+        canvas.height = target;
+      }
+      pxScale = canvas.width / size;
+    }
+
+    function labelFontSize(n) {
+      if (n <= 12) return 54;
+      if (n <= 18) return 44;
+      if (n <= 28) return 36;
+      if (n <= 40) return 32;
+      return 30;
+    }
+
+    function drawWheel(rotation, drawPool = pool) {
+      const n = drawPool.length;
+      const sector = n > 0 ? (Math.PI * 2) / n : 0;
+      const labelSize = labelFontSize(n);
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+
+      // outer ring
+      ctx.beginPath();
+      ctx.arc(0, 0, radius + 14, 0, Math.PI * 2);
+      const ringGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      ringGrad.addColorStop(0, '#c88848');
+      ringGrad.addColorStop(0.5, '#8a4e20');
+      ringGrad.addColorStop(1, '#6a3814');
+      ctx.fillStyle = ringGrad;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#4a2010';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius + 5, 0, Math.PI * 2);
+      ctx.strokeStyle = '#e8b878';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (n === 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#f3d9a8';
+        ctx.fill();
+        ctx.strokeStyle = '#7a4a28';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < n; i++) {
+        const start = i * sector - Math.PI / 2;
+        const end = start + sector;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = sliceColors[i % sliceColors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#7a4a28';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.save();
+        const mid = start + sector / 2;
+        ctx.rotate(mid);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#3a1a08';
+        ctx.font = `${labelSize}px "SVPixel", sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(drawPool[i].name, radius - 26, 1);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 96, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(90, 45, 20, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      const capGrad = ctx.createRadialGradient(-10, -12, 6, 0, 0, 52);
+      capGrad.addColorStop(0, '#ffe8a0');
+      capGrad.addColorStop(0.55, '#f0c060');
+      capGrad.addColorStop(1, '#c88830');
+      ctx.fillStyle = capGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#6a3814';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f8e090';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      for (let i = 0; i < n; i++) {
+        const a = i * sector - Math.PI / 2;
+        const px = Math.cos(a) * (radius + 6);
+        const py = Math.sin(a) * (radius + 6);
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#fce888';
+        ctx.fill();
+        ctx.strokeStyle = '#6a3a14';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      if (n === 0) {
+        ctx.save();
+        ctx.fillStyle = '#6b4a26';
+        ctx.font = '38px "SVBold", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Нет кандидатов', cx, cy + 96);
+        ctx.restore();
+      }
+    }
+
+    function normalizeAngle(a) {
+      const t = Math.PI * 2;
+      return ((a % t) + t) % t;
+    }
+
+    function getWinner(rotation, drawPool) {
+      // Pointer sits on the right side of the wheel (world angle 0)
+      const n = drawPool.length;
+      const sector = (Math.PI * 2) / n;
+      const fromStart = normalizeAngle(-rotation + Math.PI / 2);
+      const index = Math.floor(fromStart / sector) % n;
+      return { candidate: drawPool[index], index };
+    }
+
+    function showResult(c) {
+      resultEl.innerHTML = `
+        <div class="winner-badge">
+          <img class="badge-icon" src="img/bouquet.png" alt="" width="48" height="48" />
+          Выпал кандидат
+        </div>
+        <div class="portrait-frame">
+          <img src="${c.img}" alt="Портрет ${c.name}">
+        </div>
+        <h3 class="npc-name">${c.name}</h3>
+        <p class="npc-name-en">${c.en}</p>
+        <div class="gifts-box">
+          <h3><img class="heart-icon" src="img/heart-bubble.png" alt="" width="48" height="48" /> Любимые подарки</h3>
+          <ul class="gift-list">${c.loves.map(g => `<li>${g}</li>`).join('')}</ul>
+        </div>
+        <button class="study-button again-btn" type="button">Крутить ещё</button>
+      `;
+      const img = resultEl.querySelector('.portrait-frame img');
+      img.addEventListener('error', () => { img.parentElement.innerHTML = '<div class="portrait-placeholder">Портрет не загрузился.</div>'; });
+      resultEl.classList.remove('pop'); void resultEl.offsetWidth; resultEl.classList.add('pop');
+    }
+
+    // --- Wheel settings ---
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && Array.isArray(data.sources)) {
+          settings.sources = new Set(data.sources.filter(id => MOD_IDS.includes(id)));
+        } else if (data && data.source === 'all') {
+          settings.sources = new Set(MOD_IDS); // migration from the old single-select format
+        } else if (data && MOD_IDS.includes(data.source)) {
+          settings.sources = new Set([data.source]);
+        } else {
+          settings.sources = new Set(MOD_IDS);
+        }
+        if (data && (data.gender === 'all' || data.gender === 'f' || data.gender === 'm')) settings.gender = data.gender;
+        if (data && Array.isArray(data.excluded)) {
+          settings.excluded = new Set(data.excluded.filter(en => candidates.some(c => c.en === en)));
+        }
+        settings.noRepeat = !!(data && data.noRepeat);
+      } catch (e) { /* localStorage may be unavailable on file:// */ }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sources: [...settings.sources],
+          gender: settings.gender,
+          excluded: [...settings.excluded],
+          noRepeat: settings.noRepeat
+        }));
+      } catch (e) {}
+    }
+
+    // Кандидат считается «выпавшим», если включён режим «Не повторять» и он уже выпадал в этом цикле.
+    const isRolled = (en) => settings.noRepeat && shown.has(en);
+    const isOut = (en) => settings.excluded.has(en) || isRolled(en);
+
+    function basePool() {
+      return candidates.filter(c =>
+        settings.sources.has(c.mod) &&
+        (settings.gender === 'all' || c.gender === settings.gender) &&
+        !settings.excluded.has(c.en)
+      );
+    }
+
+    function nextPool() {
+      const base = basePool();
+      if (!settings.noRepeat || base.length === 0) return base;
+      let remaining = base.filter(c => !shown.has(c.en));
+      if (remaining.length === 0) {
+        shown.clear(); // all candidates of the cycle have been shown — start a new cycle
+        remaining = base;
+      }
+      return remaining;
+    }
+
+    function basePoolIncludesRolled(en) {
+      const c = candidates.find(x => x.en === en);
+      return !!c && settings.sources.has(c.mod) && !settings.excluded.has(en);
+    }
+
+    function updateUI() {
+      sourceChoiceEl.querySelectorAll('.choice-btn').forEach(btn => {
+        const on = settings.sources.has(btn.dataset.source);
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      genderChoiceEl.querySelectorAll('.choice-btn').forEach(btn => {
+        const on = btn.dataset.gender === settings.gender;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      // Exclusion chips are shown only for the currently selected mod sets.
+      let visibleGroups = 0;
+      excludeListEl.querySelectorAll('.exclude-group').forEach(groupEl => {
+        const show = settings.sources.has(groupEl.dataset.mod);
+        groupEl.hidden = !show;
+        const members = candidates.filter(c => c.mod === groupEl.dataset.mod);
+        groupEl.querySelector('.acc-count').textContent = members.filter(c => !isOut(c.en)).length + '/' + members.length;
+        if (show) visibleGroups++;
+      });
+      excludeEmptyEl.hidden = visibleGroups > 0;
+      excludeListEl.querySelectorAll('.exclude-chip').forEach(btn => {
+        const en = btn.dataset.en;
+        const ex = isOut(en);
+        btn.classList.toggle('is-excluded', ex);
+        btn.setAttribute('aria-pressed', ex ? 'true' : 'false');
+        btn.title = isRolled(en) && !settings.excluded.has(en)
+          ? 'Уже выпал — нажми, чтобы вернуть на колесо'
+          : (ex ? 'Вернуть кандидата на колесо' : 'Убрать кандидата с колеса');
+      });
+      noRepeatBtn.setAttribute('aria-pressed', settings.noRepeat ? 'true' : 'false');
+      const sourceTotal = candidates.filter(c => settings.sources.has(c.mod)).length;
+      const allSelected = settings.sources.size === MOD_IDS.length;
+      const sourceLabel = allSelected
+        ? ''
+        : ' · ' + MOD_GROUPS.filter(g => settings.sources.has(g.id)).map(g => g.short).join(' + ');
+      poolInfoEl.textContent = `На колесе: ${pool.length} из ${sourceTotal} кандидатов` +
+        sourceLabel +
+        (settings.noRepeat ? ` · без повторов (выпало: ${[...shown].filter(en => basePoolIncludesRolled(en)).length})` : '');
+      spinBtn.disabled = spinning || pool.length === 0;
+      spinBtn.textContent = spinning ? 'Крутится…' : 'Крутить колесо';
+      poolChip.textContent = pool.length + ' на колесе';
+      fabCount.textContent = pool.length;
+      fab.disabled = spinning;
+      if (!spinning) {
+        if (pool.length === 0) hintEl.textContent = EMPTY_HINT;
+        else if (hintEl.textContent === EMPTY_HINT || !hintEl.textContent) hintEl.textContent = IDLE_HINT;
+      }
+    }
+
+    function refreshPool() {
+      pool = nextPool();
+      if (!spinning) drawWheel(currentRotation, pool);
+      updateUI();
+    }
+
+    function buildSettingsUI() {
+      MOD_GROUPS.forEach(group => {
+        const members = candidates.filter(c => c.mod === group.id);
+        if (members.length === 0) return;
+        const groupEl = document.createElement('div');
+        groupEl.className = 'exclude-group acc' + (group.id === 'vanilla' ? ' open' : '');
+        groupEl.dataset.mod = group.id;
+        const titleEl = document.createElement('button');
+        titleEl.type = 'button';
+        titleEl.className = 'acc-head';
+        titleEl.setAttribute('aria-expanded', group.id === 'vanilla' ? 'true' : 'false');
+        titleEl.innerHTML = '<span class="acc-title"></span><span class="acc-count"></span><span class="chev" aria-hidden="true"></span>';
+        titleEl.querySelector('.acc-title').textContent = group.label;
+        titleEl.addEventListener('click', () => toggleAcc(groupEl));
+        const chipsEl = document.createElement('div');
+        chipsEl.className = 'exclude-chips';
+
+        members.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn exclude-chip';
+          btn.dataset.en = c.en;
+          btn.textContent = c.name;
+          btn.title = 'Убрать или вернуть кандидата на колесо';
+          btn.addEventListener('click', () => {
+            if (spinning) return;
+            if (isOut(c.en)) { settings.excluded.delete(c.en); shown.delete(c.en); }
+            else settings.excluded.add(c.en);
+            saveSettings();
+            refreshPool();
+          });
+          chipsEl.appendChild(btn);
+        });
+
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'acc-body';
+        const innerEl = document.createElement('div');
+        innerEl.className = 'acc-inner';
+        innerEl.appendChild(chipsEl);
+        bodyEl.appendChild(innerEl);
+        groupEl.append(titleEl, bodyEl);
+        excludeListEl.appendChild(groupEl);
+      });
+
+      sourceChoiceEl.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (spinning) return;
+          const mod = btn.dataset.source;
+          if (settings.sources.has(mod)) settings.sources.delete(mod);
+          else settings.sources.add(mod);
+          shown.clear();
+          saveSettings();
+          refreshPool();
+        });
+      });
+
+      genderChoiceEl.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (spinning) return;
+          settings.gender = btn.dataset.gender;
+          saveSettings();
+          refreshPool();
+        });
+      });
+
+      noRepeatBtn.addEventListener('click', () => {
+        if (spinning) return;
+        settings.noRepeat = !settings.noRepeat;
+        if (!settings.noRepeat) shown.clear();
+        saveSettings();
+        refreshPool();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (spinning) return;
+        settings.sources = new Set(MOD_IDS);
+        settings.gender = 'all';
+        settings.excluded.clear();
+        settings.noRepeat = false;
+        shown.clear();
+        saveSettings();
+        refreshPool();
+      });
+    }
+
+    function randomUnit() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] / 4294967296; // [0, 1)
+      }
+      return Math.random();
+    }
+
+    const easingCurves = [
+      (t) => 1 - Math.pow(1 - t, 3),   // cubic
+      (t) => 1 - Math.pow(1 - t, 4),   // quartic
+      (t) => 1 - Math.pow(1 - t, 5),   // quintic
+      (t) => {                          // cubic with a tiny settling wobble
+        const u = 1 - t;
+        return 1 - u * u * u + Math.sin(t * Math.PI * 6) * 0.012 * t * u;
+      }
+    ];
+
+    function spin() {
+      if (spinning) return;
+      const spinPool = nextPool().slice(); // fixed for the whole spin
+      if (spinPool.length === 0) return;
+
+      pool = spinPool;
+      spinning = true;
+      wheelWrap.classList.add('is-spinning');
+      updateUI();
+      hintEl.textContent = 'Колесо крутится...';
+      drawWheel(currentRotation, spinPool);
+
+      const n = spinPool.length;
+      const sector = (Math.PI * 2) / n;
+
+      // Pick the winner uniformly at random first, then land the pointer
+      // on a random spot inside that candidate's slice.
+      const winnerIndex = Math.floor(randomUnit() * n);
+      const landing = (0.1 + randomUnit() * 0.8) * sector;
+      const desiredFromStart = winnerIndex * sector + landing;
+
+      const startRotation = currentRotation;
+      const currentFromStart = normalizeAngle(-startRotation + Math.PI / 2);
+      const deltaToLanding = normalizeAngle(currentFromStart - desiredFromStart);
+      const turns = 4 + Math.floor(randomUnit() * 6); // 4..9 full turns
+      const targetRotation = startRotation + turns * Math.PI * 2 + deltaToLanding;
+      const duration = 3800 + Math.round(randomUnit() * 2800); // 3.8–6.6 s
+      const ease = easingCurves[Math.floor(randomUnit() * easingCurves.length)];
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        currentRotation = startRotation + (targetRotation - startRotation) * ease(t);
+        drawWheel(currentRotation, spinPool);
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          currentRotation = targetRotation;
+          spinning = false;
+          wheelWrap.classList.remove('is-spinning');
+          const winner = getWinner(currentRotation, spinPool).candidate;
+          if (settings.noRepeat) shown.add(winner.en);
+          const cycleDone = settings.noRepeat && basePool().length > 0 && basePool().every(c => shown.has(c.en));
+          addHistory(winner);
+          showResult(winner);
+          afterSpin();
+          pool = nextPool();
+          updateUI();
+          drawWheel(currentRotation, pool);
+          hintEl.textContent = cycleDone
+            ? `Выпало: ${winner.name}! Все кандидаты выпали — круг начался заново.`
+            : `Выпало: ${winner.name}! Можно крутить ещё раз.`;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ===== Интерфейс: панель настроек, вкладки, история =====
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const singleCol = () => window.matchMedia('(max-width: 900px)').matches;
+    const scrollOpts = (block) => ({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block });
+
+    function toggleAcc(el) {
+      const open = !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      el.querySelector('.acc-head').setAttribute('aria-expanded', String(open));
+    }
+
+    let history = [];
+    const historyEl = document.createElement('div');
+    historyEl.className = 'acc history';
+    historyEl.hidden = true;
+    historyEl.innerHTML = '<button type="button" class="acc-head" aria-expanded="false"><span class="acc-title">Выпадали ранее</span><span class="acc-count"></span><span class="chev" aria-hidden="true"></span></button><div class="acc-body"><div class="acc-inner"><div class="history-list"></div></div></div>';
+    resultEl.after(historyEl);
+    historyEl.querySelector('.acc-head').addEventListener('click', () => toggleAcc(historyEl));
+    function addHistory(c) {
+      history = [c, ...history.filter(h => h.en !== c.en)].slice(0, 12);
+      historyEl.hidden = false;
+      historyEl.querySelector('.acc-count').textContent = history.length;
+      const list = historyEl.querySelector('.history-list');
+      list.innerHTML = '';
+      history.forEach(h => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice-btn hist-chip';
+        b.innerHTML = `<img src="${h.img}" alt="" width="28" height="28">`;
+        b.append(h.name);
+        b.addEventListener('click', () => showResult(h));
+        list.appendChild(b);
+      });
+    }
+
+    function afterSpin() {
+      if (navigator.vibrate) navigator.vibrate(30);
+      if (!singleCol()) return;
+      setTimeout(() => {
+        if (resultSection.getBoundingClientRect().top > window.innerHeight * 0.55) resultSection.scrollIntoView(scrollOpts('start'));
+      }, 300);
+    }
+    resultEl.addEventListener('click', (e) => {
+      if (!e.target.closest('.again-btn') || spinning) return;
+      if (singleCol()) { wheelCard.scrollIntoView(scrollOpts('start')); setTimeout(spin, 500); } else spin();
+    });
+    wheelWrap.addEventListener('click', spin);
+
+    // --- Панель настроек ---
+    const drawer = document.getElementById('drawer');
+    const scrim = document.getElementById('scrim');
+    const closeBtn = document.getElementById('closeDrawer');
+    const tabsEl = document.getElementById('tabs');
+    const tabBtns = [...tabsEl.querySelectorAll('.tab')];
+    const panels = [...drawer.querySelectorAll('.tab-panel')];
+    const indicator = document.getElementById('tabIndicator');
+    const drawerBody = document.getElementById('drawerBody');
+    let lastFocus = null;
+
+    function moveIndicator() {
+      const t = tabBtns.find(b => b.classList.contains('active'));
+      if (!t) return;
+      indicator.style.width = t.offsetWidth + 'px';
+      indicator.style.transform = `translateX(${t.offsetLeft}px)`;
+    }
+    function setTab(name) {
+      const oldIdx = tabBtns.findIndex(b => b.classList.contains('active'));
+      const newIdx = tabBtns.findIndex(b => b.dataset.tab === name);
+      tabBtns.forEach(b => {
+        const on = b.dataset.tab === name;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(p => {
+        const on = p.dataset.panel === name;
+        p.classList.remove('active');
+        p.hidden = !on;
+        if (on) { p.style.setProperty('--dx', (newIdx >= oldIdx ? 24 : -24) + 'px'); void p.offsetWidth; p.classList.add('active'); }
+      });
+      drawerBody.scrollTop = 0;
+      moveIndicator();
+    }
+    tabBtns.forEach((b, i) => {
+      b.addEventListener('click', () => setTab(b.dataset.tab));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+        setTab(n.dataset.tab); n.focus();
+      });
+    });
+
+    function openDrawer() {
+      if (spinning) return;
+      lastFocus = document.activeElement;
+      drawer.removeAttribute('inert');
+      drawer.setAttribute('aria-hidden', 'false');
+      drawer.classList.add('is-open');
+      scrim.classList.add('is-open');
+      document.documentElement.classList.add('lock');
+      moveIndicator();
+      setTimeout(() => closeBtn.focus(), 60);
+    }
+    function closeDrawer() {
+      if (!drawer.classList.contains('is-open')) return;
+      drawer.classList.remove('is-open');
+      scrim.classList.remove('is-open');
+      drawer.setAttribute('inert', '');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('lock');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    fab.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    document.getElementById('doneBtn').addEventListener('click', closeDrawer);
+    scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (!drawer.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { closeDrawer(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...drawer.querySelectorAll('button:not([disabled]):not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    window.addEventListener('resize', moveIndicator);
+
+    // Свайп вниз закрывает нижнюю шторку на телефоне
+    (() => {
+      const top = document.getElementById('drawerTop');
+      let startY = null, dy = 0;
+      const mobile = () => window.matchMedia('(max-width: 700px)').matches;
+      top.addEventListener('pointerdown', (e) => {
+        if (!mobile() || e.target.closest('button')) return;
+        startY = e.clientY; dy = 0; drawer.classList.add('dragging');
+        top.setPointerCapture(e.pointerId);
+      });
+      top.addEventListener('pointermove', (e) => {
+        if (startY === null) return;
+        dy = Math.max(0, e.clientY - startY);
+        drawer.style.transform = `translateY(${dy}px)`;
+      });
+      const end = () => {
+        if (startY === null) return;
+        startY = null; drawer.classList.remove('dragging'); drawer.style.transform = '';
+        if (dy > 90) closeDrawer();
+      };
+      top.addEventListener('pointerup', end);
+      top.addEventListener('pointercancel', end);
+    })();
+
+    document.getElementById('restoreAll').addEventListener('click', () => {
+      if (spinning) return;
+      settings.excluded.clear(); shown.clear(); saveSettings(); refreshPool();
+    });
+
+    loadSettings();
+    buildSettingsUI();
+    pool = nextPool();
+    currentRotation = pool.length ? Math.PI / pool.length : 0; // at rest the right-side pointer aims at the middle of a slice
+    spinBtn.addEventListener('click', spin);
+
+    function render() {
+      resizeCanvas();
+      drawWheel(currentRotation, pool);
+    }
+    updateUI();
+    render();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(render);
+    }
+    if (window.ResizeObserver) {
+      new ResizeObserver(render).observe(canvas.parentElement);
+    }
+    window.addEventListener('resize', render);
+    candidates.forEach(c => { const i = new Image(); i.src = c.img; });
+  </script>
+</body>
+</html>
